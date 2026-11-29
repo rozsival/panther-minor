@@ -117,6 +117,7 @@ const upstreamBase = new URL(SD_SERVER_URL);
 function proxyToUpstream(req, res, options = {}) {
   const trackRequest = options.trackRequest === true;
   let trackedRequestFinished = false;
+  let upstreamFailed = false;
 
   const finishTrackedRequest = () => {
     if (!trackRequest || trackedRequestFinished) {
@@ -146,33 +147,66 @@ function proxyToUpstream(req, res, options = {}) {
       res.writeHead(proxyRes.statusCode, stripHopByHopHeaders(proxyRes.headers));
       proxyRes.pipe(res);
       res.on('finish', finishTrackedRequest);
-      res.on('close', () => {
-        proxyRes.destroy();
-        proxyReq.destroy();
-        finishTrackedRequest();
-      });
       proxyRes.on('end', finishTrackedRequest);
       proxyRes.on('error', finishTrackedRequest);
+      // sd-server went away mid-response (crash, restart): end the client's
+      // response too, or it waits for bytes that will never come.
+      proxyRes.on('close', () => {
+        // A client hang-up cancels the upstream request too and lands here;
+        // only a client that is still reading has lost something.
+        if (!(proxyRes.complete || res.destroyed)) {
+          log('warn', 'proxy_upstream_closed_mid_response', { path: req.url });
+          upstreamFailed = true;
+          res.destroy();
+        }
+        finishTrackedRequest();
+      });
     }
   );
 
+  // 'close' fires once per response, after it finished or when the client hung
+  // up. Registered here, not when upstream headers arrive: a client that leaves
+  // while an image is still generating would otherwise stay counted as active
+  // forever, because none of the listeners above fire for a response whose
+  // client is already gone. 'aborted' on req does not cover this - it no longer
+  // fires once the body has been read.
+  res.on('close', () => {
+    if (!(res.writableFinished || upstreamFailed)) {
+      log('info', 'client_closed_before_response', { path: req.url });
+      // Nobody will read the image; close the upstream request too.
+      proxyReq.destroy();
+    }
+    finishTrackedRequest();
+  });
+
   req.pipe(proxyReq);
 
+  // 'timeout' fires after the socket goes quiet for PROXY_TIMEOUT_SECONDS.
+  // Destroying the request is what actually ends it; the 'error' handler below
+  // then answers 502 if nothing was sent yet.
   proxyReq.on('timeout', () => {
-    log('warn', 'proxy_upstream_timeout', { path: req.url });
+    log('warn', 'proxy_upstream_timeout', { path: req.url, timeoutSeconds: PROXY_TIMEOUT_SECONDS });
+    upstreamFailed = true;
+    if (res.headersSent) {
+      res.destroy();
+    }
     proxyReq.destroy(new Error('upstream timeout'));
   });
 
   proxyReq.on('error', (error) => {
     finishTrackedRequest();
+    // Destroying the upstream request after the client hung up lands here too;
+    // that is the cancellation working, not an upstream failure.
+    if (res.destroyed) {
+      log('debug', 'proxy_upstream_cancelled', { error: error.message, path: req.url });
+      return;
+    }
     log('warn', 'proxy_upstream_error', { error: error.message, path: req.url });
     if (!res.headersSent) {
       res.writeHead(502);
       res.end('Bad Gateway\n');
     }
   });
-
-  req.on('aborted', finishTrackedRequest);
 }
 
 // -- HTTP server --------------------------------------------------------------

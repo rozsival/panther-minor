@@ -74,7 +74,8 @@ the VAE decode, so either image model shares the GPUs with `Qwen3.8-27B`; larger
 For those, or heavy image sessions, `models t2i load --exclusive` dedicates a GPU to image generation and
 `models t2i unload` gives it back to the LLMs — see [Recommended workflows](image-generation.md#-recommended-workflows)
 and [GPU assignment](image-generation.md#gpu-assignment). `sd-manager` records image activity and exposes a
-`sd_metrics_exporter_idle` gauge for Grafana.
+`sd_metrics_exporter_idle` gauge for Grafana. Like `llama-manager`, it stops counting a request whose client hung up
+and closes that request to `stable-diffusion-cpp`.
 
 ## 🎚️ Tunables
 
