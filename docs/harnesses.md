@@ -61,7 +61,7 @@ The thinking toggle is on/off; how _hard_ a model thinks is a second, model-spec
 | -------------------- | ------------------------ | --------------------- |
 | `Qwen3.8-27B`        | `low`, `medium`, `xhigh` | template raises → 500 |
 | `Qwen3.8-Flash-Next` | `low`, `medium`, `xhigh` | template raises → 500 |
-| `Qwen3.6-35B-A3B`    | none — on/off only       | n/a                   |
+| `Qwen4-35B-A3B`      | `low`, `high`, `xhigh`   | template raises → 500 |
 | `Qwen3.5-2B`         | none — on/off only       | n/a                   |
 
 Each harness constrains the levels per model rather than passing them through:
@@ -69,9 +69,10 @@ Each harness constrains the levels per model rather than passing them through:
 - **OMP** — `thinking.efforts` owns the ladder and OMP clamps out-of-ladder requests to the nearest member.
   `Qwen3.8-27B`/`Qwen3.8-Flash-Next` declare `efforts: [low, medium, xhigh]` (OMP auto-routes `reasoning_effort` for
   Qwen 3.8+ ids, so no `reasoningEffortMap` is needed) plus `requiresEffort: false`, so `off` sends a real
-  `enable_thinking: false` instead of clamping to the lowest effort with thinking still on. `Qwen3.6-35B-A3B`/
-  `Qwen3.5-2B` declare a single `efforts: [medium]`, since OMP never routes effort for non-3.8+ ids — one level makes
-  the toggle a plain off/on instead of four identical payloads.
+  `enable_thinking: false` instead of clamping to the lowest effort with thinking still on. `Qwen4-35B-A3B` declares
+  `efforts: [low, high, xhigh]` — its template has no `medium` — plus `qwenTemplateReasoningEffort: true`, since the
+  id is not 3.8+ and the catalog policy would otherwise not route the effort onto the chat template. `Qwen3.5-2B`
+  declares a single `efforts: [medium]` — one level makes the toggle a plain off/on instead of four identical payloads.
 - **Pi** — `thinkingLevelMap` maps each level onto a template-accepted string, reaching the template via
   `chatTemplateKwargs.reasoning_effort: { "$var": "thinking.effort" }`. A `null` entry does **not** hide a level — Pi
   clamps it to the nearest mapped one — so both `Qwen3.8-27B` and `Qwen3.8-Flash-Next` map `minimal|low → low`,

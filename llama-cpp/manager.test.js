@@ -112,7 +112,7 @@ test('fetchLoadedModels returns only loaded models', async () => {
 });
 
 test('extractRequestedModel returns model id from JSON request body', () => {
-  assert.equal(extractRequestedModel(Buffer.from(JSON.stringify({ model: 'Qwen3.6-35B-A3' }))), 'Qwen3.6-35B-A3');
+  assert.equal(extractRequestedModel(Buffer.from(JSON.stringify({ model: 'Qwen4-35B-A3' }))), 'Qwen4-35B-A3');
   assert.equal(extractRequestedModel(Buffer.from(JSON.stringify({ model: 123 }))), null);
   assert.equal(extractRequestedModel(Buffer.from('{invalid json')), null);
 });
@@ -121,7 +121,7 @@ test('prepareModelForInference unloads a conflicting large model before reservin
   resetActivityTracking();
   const calls = [];
 
-  const reserved = await prepareModelForInference('Qwen3.6-35B-A3B', (url, options = {}) => {
+  const reserved = await prepareModelForInference('Qwen4-35B-A3B', (url, options = {}) => {
     calls.push({ body: options.body, method: options.method ?? 'GET', url: url.toString() });
 
     if (url.pathname === '/models') {
@@ -139,13 +139,13 @@ test('prepareModelForInference unloads a conflicting large model before reservin
     return new Response(null, { status: 200 });
   });
 
-  assert.equal(reserved, 'Qwen3.6-35B-A3B');
+  assert.equal(reserved, 'Qwen4-35B-A3B');
   assert.deepEqual(calls, [
     { body: undefined, method: 'GET', url: 'http://llama-cpp:8000/models' },
     { body: JSON.stringify({ model: 'Qwen3.8-27B' }), method: 'POST', url: 'http://llama-cpp:8000/models/unload' },
   ]);
-  assert.equal(getModelInFlight('Qwen3.6-35B-A3B'), 1);
-  releaseModelReservation('Qwen3.6-35B-A3B');
+  assert.equal(getModelInFlight('Qwen4-35B-A3B'), 1);
+  releaseModelReservation('Qwen4-35B-A3B');
 });
 
 test('prepareModelForInference waits for conflicting large requests to drain', async () => {
@@ -153,17 +153,17 @@ test('prepareModelForInference waits for conflicting large requests to drain', a
   const calls = [];
 
   const first = await prepareModelForInference(
-    'Qwen3.6-35B-A3B',
+    'Qwen4-35B-A3B',
     () => new Response(JSON.stringify({ data: [] }), { status: 200 })
   );
-  assert.equal(first, 'Qwen3.6-35B-A3B');
+  assert.equal(first, 'Qwen4-35B-A3B');
 
   const secondPromise = prepareModelForInference('Qwen3.8-27B', (url, options = {}) => {
     calls.push({ method: options.method ?? 'GET', url: url.toString() });
     if (url.pathname === '/models') {
       return new Response(
         JSON.stringify({
-          data: [{ id: 'Qwen3.6-35B-A3B', status: { value: 'loaded' } }],
+          data: [{ id: 'Qwen4-35B-A3B', status: { value: 'loaded' } }],
         }),
         { status: 200 }
       );
@@ -174,7 +174,7 @@ test('prepareModelForInference waits for conflicting large requests to drain', a
   await new Promise((resolve) => setTimeout(resolve, 20));
   assert.equal(calls.length, 0);
 
-  releaseModelReservation('Qwen3.6-35B-A3B');
+  releaseModelReservation('Qwen4-35B-A3B');
   const second = await secondPromise;
 
   assert.equal(second, 'Qwen3.8-27B');
@@ -191,17 +191,14 @@ test('prepareModelForInference stops waiting after DRAIN_TIMEOUT_SECONDS and dro
     const calls = [];
 
     // A reservation nobody will ever release, like a request the manager lost track of.
-    await prepareModelForInference(
-      'Qwen3.6-35B-A3B',
-      () => new Response(JSON.stringify({ data: [] }), { status: 200 })
-    );
-    assert.deepEqual(getModelsInFlight(), { 'Qwen3.6-35B-A3B': 1 });
+    await prepareModelForInference('Qwen4-35B-A3B', () => new Response(JSON.stringify({ data: [] }), { status: 200 }));
+    assert.deepEqual(getModelsInFlight(), { 'Qwen4-35B-A3B': 1 });
 
     const startedAt = Date.now();
     const second = await prepareModelForInference('Qwen3.8-27B', (url, options = {}) => {
       calls.push({ method: options.method ?? 'GET', url: url.toString() });
       if (url.pathname === '/models') {
-        return new Response(JSON.stringify({ data: [{ id: 'Qwen3.6-35B-A3B', status: { value: 'loaded' } }] }), {
+        return new Response(JSON.stringify({ data: [{ id: 'Qwen4-35B-A3B', status: { value: 'loaded' } }] }), {
           status: 200,
         });
       }
