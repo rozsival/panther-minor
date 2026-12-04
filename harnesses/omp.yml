@@ -47,28 +47,36 @@ providers:
               presence_penalty: 0.0
               temperature: 1.0
               top_p: 0.95
-      - id: Qwen3.6-35B-A3B
-        name: Qwen3.6-35B-A3B
+      - id: Qwen4-35B-A3B
+        name: Qwen4-35B-A3B
         reasoning: true
         input: [text, image]
         imageInputDecoder: stb
         contextWindow: 262144
         maxTokens: 65536
-        # Reasoning on these two is a plain on/off switch: `reasoning_effort` is
-        # never sent (OMP only routes it onto the chat template for Qwen 3.8+ ids)
-        # and the template has no effort branch anyway. Collapse the ladder to a
-        # single level so the toggle cycles off/on instead of four identical ones.
+        # The Qwen4 template takes `low` | `high` | `xhigh` reasoning efforts
+        # (`high` is its default); there is no `medium`, so the ladder declares
+        # the three real levels lowest-first. The id is not `Qwen 3.8+`, so the
+        # catalog policy would not route the effort onto the chat template at
+        # all - `qwenTemplateReasoningEffort` says to send it. `requiresEffort:
+        # false` keeps `off` as a real `enable_thinking: false`.
         thinking:
           mode: effort
-          efforts: [medium]
+          efforts: [low, high, xhigh]
+          requiresEffort: false
         compat:
+          qwenTemplateReasoningEffort: true
+          # The card documents the same two-mode sampler as Qwen3.8-27B: tighter
+          # without thinking, wider with it.
           extraBody:
             presence_penalty: 1.5
-            temperature: 1.0
+            temperature: 0.7
+            top_p: 0.8
           whenThinking:
             extraBody:
               presence_penalty: 0.0
-              temperature: 0.6
+              temperature: 1.0
+              top_p: 0.95
       - id: Qwen3.5-2B
         name: Qwen3.5-2B
         reasoning: true

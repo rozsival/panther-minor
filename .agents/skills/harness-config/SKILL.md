@@ -172,14 +172,14 @@ For each harness configured, report:
 - The resolved host / base URL used.
 - How the user switches thinking and effort in that harness, sourced from `docs/harnesses.md`:
   - **OMP** — thinking level toggle (`Shift+Tab`); effort ladder is per-model (`low`/`medium`/`xhigh` for
-    `Qwen3.8-27B` and `Qwen3.8-Flash-Next`, single `medium` level — plain on/off — for
-    `Qwen3.6-35B-A3B` and `Qwen3.5-2B`).
+    `Qwen3.8-27B` and `Qwen3.8-Flash-Next`, `low`/`high`/`xhigh` for `Qwen4-35B-A3B`, single `medium` level —
+    plain on/off — for `Qwen3.5-2B`).
   - **Pi** — thinking level toggle, mapped per model onto the levels the chat template accepts
-    (`minimal|low → low`, `medium → medium`, `high|xhigh|max → xhigh` for the two models with an effort
-    ladder; plain on/off for the other two).
+    (`minimal|low → low`, `medium → medium`, `high|xhigh|max → xhigh` for `Qwen3.8-27B` and `Qwen3.8-Flash-Next`;
+    `medium → high` on `Qwen4-35B-A3B`; plain on/off for `Qwen3.5-2B`).
   - **OpenCode** — pick a model variant (e.g. `--variant medium`); `Qwen3.8-27B` and
-    `Qwen3.8-Flash-Next` carry `none`/`thinking`/`medium`/`xhigh`, while `Qwen3.6-35B-A3B` and
-    `Qwen3.5-2B` carry only `none`/`thinking` (no effort ladder).
+    `Qwen3.8-Flash-Next` carry `none`/`thinking`/`medium`/`xhigh`, `Qwen4-35B-A3B` carries
+    `none`/`thinking`/`high`/`xhigh`, while `Qwen3.5-2B` carries only `none`/`thinking` (no effort ladder).
 
 ## Error handling
 
