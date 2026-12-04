@@ -117,7 +117,7 @@ amortizing page faults across the first few requests.
     `tensor-split` must be pinned by hand.
 - **`layer`** — whole layers per GPU, no all-reduce, but a single request streams the full weights
   through one GPU at a time (slower dense decode). Suits sparse MoE models and uneven topologies,
-  optionally combined with `tensor-split`. Used by `Qwen3.6-35B-A3B` and `Qwen3.8-Flash-Next`.
+  optionally combined with `tensor-split`. Used by `Qwen4-35B-A3B` and `Qwen3.8-Flash-Next`.
 - **`none`** — single GPU, paired with `main-gpu`. Used by the small always-resident models.
 
 ### `spec-draft-n-max` — draft depth

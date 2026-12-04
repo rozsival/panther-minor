@@ -15,14 +15,18 @@
       ]
     },
     {
-      "name": "Qwen3.6-35B-A3B",
+      "name": "Qwen4-35B-A3B",
       "components": [
         {
-          "repository": "unsloth/Qwen3.6-35B-A3B-MTP-GGUF",
-          "file": "Qwen3.6-35B-A3B-UD-Q8_K_XL.gguf"
+          "repository": "unsloth/Qwen4-35B-A3B-GGUF",
+          "file": "UD-Q8_K_XL/Qwen4-35B-A3B-UD-Q8_K_XL-00001-of-00002.gguf"
         },
         {
-          "repository": "unsloth/Qwen3.6-35B-A3B-MTP-GGUF",
+          "repository": "unsloth/Qwen4-35B-A3B-GGUF",
+          "file": "UD-Q8_K_XL/Qwen4-35B-A3B-UD-Q8_K_XL-00002-of-00002.gguf"
+        },
+        {
+          "repository": "unsloth/Qwen4-35B-A3B-GGUF",
           "file": "mmproj-F16.gguf"
         }
       ]

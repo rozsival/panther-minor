@@ -24,7 +24,7 @@ possibly across repositories. Both modalities can run [side by side](image-gener
 | Model                         | Base                              | Ctx  | Purpose                                                                        |
 | ----------------------------- | --------------------------------- | ---- | ------------------------------------------------------------------------------ |
 | `Qwen3.8-27B` 💭 👀 ⚡️        | `unsloth/Qwen3.8-27B-GGUF`        | 262K | Primary dense model, general reasoning to multimodal                           |
-| `Qwen3.6-35B-A3B` 💭 👀 ⚡️    | `unsloth/Qwen3.6-35B-A3B-GGUF`    | 262K | Versatile MoE, specialized multimodal reasoning + fast problem solving         |
+| `Qwen4-35B-A3B` 💭 👀 ⚡️      | `unsloth/Qwen4-35B-A3B-GGUF`      | 262K | Agentic-coding MoE (35B total, 3B active) with vision, 1M native context       |
 | `Qwen3.5-2B` 💭 👀️ ⚡️         | `unsloth/Qwen3.5-2B-GGUF`         | 33K  | Lightweight dense, fast inference, scaffolding, image-gen chats                |
 | `Qwen3-Embedding-0.6B` 🪶     | `Qwen/Qwen3-Embedding-0.6B-GGUF`  | 16K  | Lightweight embedding model, RAG pipelines only                                |
 | `Qwen3.8-Flash-Next` 💭 👀 ⚡️ | `unsloth/Qwen3.8-Flash-Next-GGUF` | 262K | Heavyweight sparse MoE (125B total, ~6B active), long agentic/coding/reasoning |

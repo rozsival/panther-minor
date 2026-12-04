@@ -50,9 +50,9 @@
             }
           }
         },
-        "Qwen3.6-35B-A3B": {
-          "id": "Qwen3.6-35B-A3B",
-          "name": "Qwen3.6 35B A3B",
+        "Qwen4-35B-A3B": {
+          "id": "Qwen4-35B-A3B",
+          "name": "Qwen4 35B A3B",
           "reasoning": true,
           "limit": {
             "context": 262144,
@@ -71,7 +71,20 @@
             },
             "thinking": {
               "chat_template_kwargs": {
-                "enable_thinking": true
+                "enable_thinking": true,
+                "reasoning_effort": "low"
+              }
+            },
+            "high": {
+              "chat_template_kwargs": {
+                "enable_thinking": true,
+                "reasoning_effort": "high"
+              }
+            },
+            "xhigh": {
+              "chat_template_kwargs": {
+                "enable_thinking": true,
+                "reasoning_effort": "xhigh"
               }
             }
           }
