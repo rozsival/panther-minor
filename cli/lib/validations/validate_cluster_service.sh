@@ -12,7 +12,7 @@ validate_cluster_service() {
   fi
   rm -f "$error_file"
 
-  if ! echo "$service_names" | grep -q "^$1$"; then
+  if ! grep -q "^$1$" <<<"$service_names"; then
     printf "service '%s' not found in cluster\n\n" "$1"
     printf "available services:\n\n%s" "$service_names"
     return

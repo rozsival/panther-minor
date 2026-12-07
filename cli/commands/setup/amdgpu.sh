@@ -134,7 +134,7 @@ EOF
     panther_register_action "Reboot into ${newest_kernel}: ROCm on the older kernel's amdgpu/KFD loses performance silently instead of failing."
   fi
 
-  if dkms status amdgpu 2>/dev/null | grep -q "$target_kernel"; then
+  if grep -q "$target_kernel" < <(dkms status amdgpu 2>/dev/null); then
     panther_log_success "amdgpu DKMS module built for ${target_kernel}."
   else
     panther_log_warn "No amdgpu DKMS module for ${target_kernel}; the in-tree driver would be used instead."

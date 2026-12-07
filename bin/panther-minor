@@ -1279,7 +1279,7 @@ panther_loadable_llms() {
 }
 panther_assert_loadable_llm() {
   local model="$1"
-  if panther_loadable_llms | grep -Fxq "$model"; then
+  if grep -Fxq "$model" < <(panther_loadable_llms); then
     return 0
   fi
 
@@ -1888,7 +1888,7 @@ validate_cluster_service() {
   fi
   rm -f "$error_file"
 
-  if ! echo "$service_names" | grep -q "^$1$"; then
+  if ! grep -q "^$1$" <<<"$service_names"; then
     printf "service '%s' not found in cluster\n\n" "$1"
     printf "available services:\n\n%s" "$service_names"
     return
@@ -1920,7 +1920,7 @@ validate_loadable_llm() {
     return
   fi
 
-  if awk -F'[][]' 'NF==3{print $2}' "$preset_file" | grep -Fxq "$1"; then
+  if grep -Fxq "$1" < <(awk -F'[][]' 'NF==3{print $2}' "$preset_file"); then
     return 0
   fi
 
@@ -2048,7 +2048,7 @@ panther_minor_setup_check_command() {
   # With a user: that account's groups in the group database. Without one: the
   # groups of this process, which is what reaching the Docker socket depends on.
   panther_check_in_docker_group() {
-    id -nG "$@" 2>/dev/null | tr ' ' '\n' | grep -qx docker
+    grep -qx docker < <(id -nG "$@" 2>/dev/null | tr ' ' '\n')
   }
 
   # 'setup all' collects the follow-ups for its summary. On its own, a failed
@@ -2364,7 +2364,7 @@ EOF
       panther_register_action "Reboot into ${newest_kernel}: ROCm on the older kernel's amdgpu/KFD loses performance silently instead of failing."
     fi
 
-    if dkms status amdgpu 2>/dev/null | grep -q "$target_kernel"; then
+    if grep -q "$target_kernel" < <(dkms status amdgpu 2>/dev/null); then
       panther_log_success "amdgpu DKMS module built for ${target_kernel}."
     else
       panther_log_warn "No amdgpu DKMS module for ${target_kernel}; the in-tree driver would be used instead."

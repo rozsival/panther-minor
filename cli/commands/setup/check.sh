@@ -1,7 +1,7 @@
 # With a user: that account's groups in the group database. Without one: the
 # groups of this process, which is what reaching the Docker socket depends on.
 panther_check_in_docker_group() {
-  id -nG "$@" 2>/dev/null | tr ' ' '\n' | grep -qx docker
+  grep -qx docker < <(id -nG "$@" 2>/dev/null | tr ' ' '\n')
 }
 
 # 'setup all' collects the follow-ups for its summary. On its own, a failed
