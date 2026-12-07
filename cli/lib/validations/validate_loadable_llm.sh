@@ -5,7 +5,7 @@ validate_loadable_llm() {
     return
   fi
 
-  if awk -F'[][]' 'NF==3{print $2}' "$preset_file" | grep -Fxq "$1"; then
+  if grep -Fxq "$1" < <(awk -F'[][]' 'NF==3{print $2}' "$preset_file"); then
     return 0
   fi
 

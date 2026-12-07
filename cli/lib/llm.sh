@@ -34,7 +34,7 @@ panther_loadable_llms() {
 }
 panther_assert_loadable_llm() {
   local model="$1"
-  if panther_loadable_llms | grep -Fxq "$model"; then
+  if grep -Fxq "$model" < <(panther_loadable_llms); then
     return 0
   fi
 
