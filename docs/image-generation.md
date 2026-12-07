@@ -106,12 +106,14 @@ from the GGUF headers, not measured):
 | Large chat model     | GPU 1 used before image | `Qwen-Image-2.1`           | `Ideogram-4`                      |
 | -------------------- | ----------------------: | -------------------------- | --------------------------------- |
 | `Qwen3.8-27B`        |                25.3 GiB | ✅ 85 s (segmented, tiled) | ✅ 111 s (segmented, tiled)       |
-| `Qwen4-35B-A3B`¹     |    ~17.5 GiB (computed) | ✅ (computed)              | ✅ (computed)                     |
+| `Qwen4-35B-A3B`¹     |      ~21 GiB (computed) | ✅ (computed)              | ✅ (computed)                     |
 | `Qwen3.8-Flash-Next` |                31.8 GiB | ❌ HTTP 500                | ❌ (less room than Qwen4-35B-A3B) |
 
-¹ Computed from the GGUF headers, not measured: the `UD-Q4_K_XL` main file is 23.0 GiB, split ~11.5 GiB per GPU,
-plus the pinned small models' ~6 GiB on GPU 1. The 10.7 GiB IQ4_NL engram stays on host/SSD and never enters
-VRAM. Re-measure after the first load and update.
+¹ Computed, not measured: the predecessor `Qwen3.6-35B-A3B` (36.4 GiB file) put ~60% of its weights on GPU 1
+under the same `split-mode = layer` + `n-gpu-layers = auto` (30.2 GiB measured, pinned small models and KV
+included). Scaled to the 23.0 GiB `UD-Q4_K_XL` main file that is ~21 GiB used, ~10 GiB free on GPU 1 - the
+segmented/tiled regime like the 27B row, until measured. The 10.7 GiB IQ4_NL engram stays on host/SSD and never
+enters VRAM. One `rocm-smi` reading after the first Q4 load replaces this estimate.
 
 Load the chat model **before** generating, as the everyday flow does anyway: a large LLM loaded while `sd-server`
 holds its peak finds that VRAM taken.
