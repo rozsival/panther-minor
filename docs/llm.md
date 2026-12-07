@@ -30,11 +30,11 @@ The Qwen models run Unsloth Dynamic V3.1 quants
 ([benchmarks](https://unsloth.ai/docs/basics/dynamic-3.0-ggufs/dynamic-3.1-ggufs)), picked by recovered accuracy
 against BF16 rather than by bit width:
 
-| Model                | Quant        | Size     | Why                                                                                                                                           |
-| -------------------- | ------------ | -------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Qwen3.8-27B`        | `UD-Q4_K_XL` | 16.4 GiB | ~99.5% average coding recovery; `UD-Q6_K_XL` (23.6 GiB) was never re-cut for V3.1, and dense decode streams every byte                        |
-| `Qwen4-35B-A3B`      | `UD-Q8_K_XL` | 57.9 GiB | Highest quant, 95.5% top-1 recovery; the 20B n-gram table (20.3 GiB, Q8_0) stays on host/SSD, so VRAM holds only the 37.7 GiB of main weights |
-| `Qwen3.8-Flash-Next` | `UD-IQ3_XXS` | 77.9 GiB | 99.9% average recovery over 12 benchmarks; experts shrink from 1.465 to 0.72-1.04 GiB per block, so fewer bytes stream from host RAM          |
+| Model                | Quant        | Size     | Why                                                                                                                                                                                               |
+| -------------------- | ------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Qwen3.8-27B`        | `UD-Q4_K_XL` | 16.4 GiB | ~99.5% average coding recovery; `UD-Q6_K_XL` (23.6 GiB) was never re-cut for V3.1, and dense decode streams every byte                                                                            |
+| `Qwen4-35B-A3B`      | `UD-Q4_K_XL` | 34.6 GiB | 95.0% (94.8% at `UD-Q8_K_XL`, 95.3% BF16), within noise; the 23.0 GiB main file leaves ~40 GiB of the 63.7 for KV and image generation; the 20B n-gram table (10.7 GiB, IQ4_NL) stays on host/SSD |
+| `Qwen3.8-Flash-Next` | `UD-IQ3_XXS` | 77.9 GiB | 99.9% average recovery over 12 benchmarks; experts shrink from 1.465 to 0.72-1.04 GiB per block, so fewer bytes stream from host RAM                                                              |
 
 Unsloth benchmarked at `xhigh` reasoning; the presets serve `medium`.
 
@@ -44,7 +44,7 @@ Most models fit VRAM whole; only `n-gpu-layers` matters. One tensor set is delib
 `Qwen4-35B-A3B`'s 20B n-gram table (the "engram", the last split file) is pinned to host memory with lazy SSD
 reads — `override-tensor = per_layer_token_embd=CPU` and `lazy-mode = on`, like Flash-Next's table but read from
 the page cache on demand. That needs llama.cpp v1.1.1+ (Qwen4 support, [ggml-org/llama.cpp#33626](https://github.com/ggml-org/llama.cpp/pull/33626));
-with it, the 37.7 GiB of main weights fit VRAM whole, so `n-gpu-layers = auto` still holds. A model larger than
+with it, the 23.0 GiB of main weights fit VRAM whole, so `n-gpu-layers = auto` still holds. A model larger than
 total VRAM (`Qwen3.8-Flash-Next` at `UD-IQ3_XXS` is 77.9 GiB against 2x 31.86 GiB) needs manual placement:
 
 | Knob               | Effect                                                                              |

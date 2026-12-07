@@ -106,12 +106,12 @@ from the GGUF headers, not measured):
 | Large chat model     | GPU 1 used before image | `Qwen-Image-2.1`           | `Ideogram-4`                      |
 | -------------------- | ----------------------: | -------------------------- | --------------------------------- |
 | `Qwen3.8-27B`        |                25.3 GiB | ✅ 85 s (segmented, tiled) | ✅ 111 s (segmented, tiled)       |
-| `Qwen4-35B-A3B`¹     |      ~31 GiB (computed) | ❌ HTTP 500 (computed)     | ❌ HTTP 500 (computed)            |
+| `Qwen4-35B-A3B`¹     |    ~17.5 GiB (computed) | ✅ (computed)              | ✅ (computed)                     |
 | `Qwen3.8-Flash-Next` |                31.8 GiB | ❌ HTTP 500                | ❌ (less room than Qwen4-35B-A3B) |
 
-¹ Computed from the GGUF headers, not measured: the `UD-Q8_K_XL` main file is 37.7 GiB, ~1.3 GiB larger than its
-`Qwen3.6-35B-A3B` predecessor's 36.4 GiB file, whose GPU 1 share measured 30.2 GiB and left the image GPU under
-~2 GiB. The 20.3 GiB engram stays on host/SSD and never enters VRAM. Re-measure after the first load and update.
+¹ Computed from the GGUF headers, not measured: the `UD-Q4_K_XL` main file is 23.0 GiB, split ~11.5 GiB per GPU,
+plus the pinned small models' ~6 GiB on GPU 1. The 10.7 GiB IQ4_NL engram stays on host/SSD and never enters
+VRAM. Re-measure after the first load and update.
 
 Load the chat model **before** generating, as the everyday flow does anyway: a large LLM loaded while `sd-server`
 holds its peak finds that VRAM taken.
@@ -129,7 +129,7 @@ model's only role is **authoring the prompt**, so match it to the loaded image m
 
 ### Heavy image sessions: dedicate a GPU
 
-For many images, or a pairing the shared GPUs cannot fit — **`Qwen4-35B-A3B` or `Qwen3.8-Flash-Next` next to any
+For many images, or a pairing the shared GPUs cannot fit — **`Qwen3.8-Flash-Next` next to any
 image model** — give image generation a GPU of its own. Next to `Qwen3.8-27B` it also avoids segmented streaming and
 tiling, which cost +10% (`Qwen-Image-2.1`) to +26% (`Ideogram-4`) per image. See [GPU assignment](#gpu-assignment) for
 the mechanics.
@@ -145,7 +145,7 @@ the mechanics.
 
 ### Image generation returns HTTP 500. Why?
 
-The image GPU has under ~2 GiB free, usually because a large chat model (`Qwen4-35B-A3B`, `Qwen3.8-Flash-Next`)
+The image GPU has under ~2 GiB free, usually because `Qwen3.8-Flash-Next`
 fills it. Use `models t2i load --exclusive <model>`, or switch to `Qwen3.8-27B` or smaller.
 
 ### Do I need to change Open WebUI after switching image models?
