@@ -67,13 +67,14 @@ topology.
 
 1. Set `SD_CPP_REF` in `.env` to the value in `.env.example`, then rebuild:
    `./bin/panther-minor cluster build stable-diffusion-cpp`.
-2. `./bin/panther-minor models t2i download Ideogram-4.6` — answer **no** when it offers to delete the `Ideogram-4`
-   files: `.env` still points at them, and they are your way back if the new build fails.
+2. `./bin/panther-minor models t2i download Ideogram-4.6` — answer **no** to any prune prompt until step 3 is done
+   (`models llm download|remove` and `models t2i remove` ask too): `.env` still points at the `Ideogram-4` files, and
+   they are your way back if the new build fails. The command then prints `Aborted.`, but the download is complete.
 3. `./bin/panther-minor models t2i load Ideogram-4.6` and generate one image.
-4. Only then reclaim the ~10.6 GB of `Ideogram-4` files: `./bin/panther-minor models prune`.
+4. Only then reclaim the ~10.6 GiB of `Ideogram-4` files: `./bin/panther-minor models prune`.
 
-Until step 4, going back is `update` to the previous release, the old `SD_CPP_REF`, `cluster build` and
-`models t2i load Ideogram-4`.
+Until step 4, going back is `update` to the previous release, the old `SD_CPP_REF=master-1106-532d2c1` in `.env`,
+`cluster build` and `models t2i load Ideogram-4`.
 
 ## 🖼️ Open WebUI integration
 
