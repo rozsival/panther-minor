@@ -28,7 +28,8 @@
         "--scheduler",
         "logit_normal",
         "--steps",
-        "12"
+        "12",
+        "--diffusion-fa"
       ]
     },
     {
@@ -52,11 +53,11 @@
       ],
       "args": [
         "--cfg-scale",
-        "6.0",
+        "4.0",
         "--sampling-method",
         "euler",
         "--steps",
-        "20",
+        "40",
         "-v"
       ]
     }

@@ -18,11 +18,16 @@ Models are defined in `models/t2i.config.json` (schema in `models/t2i.schema.jso
 | Field        | Meaning                                                                                                                               |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
 | `components` | Weight files the model needs: diffusion, optional unconditional diffusion, LLM text encoder, VAE — each model lists only what it uses |
-| `args`       | _(optional)_ Extra `sd-server` flags for per-model sampling defaults (e.g. `--cfg-scale` and `--steps` for Qwen-Image)                |
+| `args`       | _(optional)_ Extra `sd-server` flags for per-model defaults: sampling (`--cfg-scale`, `--steps`) and `--diffusion-fa`                 |
 
 Both models ship a single diffusion model (the `uncond` role remains for models with a separate unconditional one) and
 share the same Qwen3-VL-8B encoder file, so it is downloaded once and `remove` keeps it while the other model needs it.
 `load` writes `args` to `SD_CPP_MODEL_ARGS` in `.env`, so tuning switches with the model.
+
+Flash attention (`--diffusion-fa`) is opt-in per model for the same reason: it lowers peak VRAM, but `Qwen-Image-2.1`
+rendered oversaturated, oversharpened images with malformed details (paws, mouths) with it at CFG 6 / 20 steps. Its
+entry now runs CFG 4 / 40 steps without flash attention, the combination that fixed it; which change mattered most is
+not isolated yet. `Ideogram-4.6` keeps `--diffusion-fa`.
 
 > [!TIP]
 > Ideogram 4.6 accepts plain-text prompts, but gives its best results with **structured JSON captions** — see its
@@ -107,18 +112,22 @@ Measured on GPU 1 at 1024×1024, weights offloaded to RAM between generations:
 
 | Image model               | Weights (RAM) | Peak VRAM, GPU to itself |   Generation |
 | ------------------------- | ------------: | -----------------------: | -----------: |
-| `Qwen-Image-2.1` (Q8_0)   |      12.1 GiB |                  8.6 GiB |         77 s |
+| `Qwen-Image-2.1` (Q8_0)³  |      12.1 GiB |                  8.6 GiB |         77 s |
 | `Ideogram-4.6` (Q8_0)²    |       ~14 GiB |             not measured | not measured |
 | `Ideogram-4` (Q4_0)¹      |      15.0 GiB |                 10.7 GiB |         88 s |
 | `Qwen-Image-2512` (Q8_0)¹ |      25.0 GiB |                 21.3 GiB |        196 s |
 
-¹ Replaced (by `Ideogram-4.6` and `Qwen-Image-2.1`); kept for comparison. `Qwen-Image-2512` ran 40 steps against
-2.1's 20, weights summed from its files. The other measured weights are `sd-server`'s own totals.
+¹ Replaced (by `Ideogram-4.6` and `Qwen-Image-2.1`); kept for comparison. `Qwen-Image-2512` ran 40 steps, weights
+summed from its files. The other measured weights are `sd-server`'s own totals.
 
 ² Summed from the file sizes, not measured: one 9.4 GiB Q8_0 diffusion model replaces `Ideogram-4`'s two Q4_0 ones
 (2 × 5.3 GiB), and it samples 12 steps at CFG 1 (one prediction per step) instead of 20 with CFG. Expect a faster
 image (fewer steps, one prediction each) but a higher peak (9.4 GiB of diffusion weights on the GPU instead of 5.3);
 one generation on GPU 1 replaces this row.
+
+³ Stale: peak VRAM and time were measured at the old 20 steps with `--diffusion-fa`. Now 40 steps without flash
+attention, so expect roughly twice the time and a higher peak; weights in RAM are unchanged. One generation on GPU 1
+replaces these figures, and the `Qwen-Image-2.1` timings in the table below are stale the same way.
 
 When the image GPU has less free VRAM than the peak, `sd-server` degrades instead of failing: it streams the diffusion
 weights in segments and tiles the VAE decode. At ~2 GiB free it cannot fit a segment and returns HTTP 500 at once; the
