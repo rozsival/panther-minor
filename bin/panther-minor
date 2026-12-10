@@ -7783,7 +7783,7 @@ after_hook() {
 }
 
 initialize() {
-  declare -g version="17.0.0"
+  declare -g version="17.1.0"
   set -euo pipefail
 
   PANTHER_REPO_ROOT="$(panther_repo_root)"
