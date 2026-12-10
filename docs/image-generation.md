@@ -60,6 +60,21 @@ restores it. Both recreate `llama-cpp`, so resident LLMs reload lazily — switc
 All four variables live in `.env` (documented in `.env.example`) and default to a two-GPU box; edit them to match your
 topology.
 
+### Upgrading from `Ideogram-4`
+
+`update` keeps `.env`, so an existing install still points at `Ideogram-4` and the old `SD_CPP_REF`, which cannot load
+`Ideogram-4.6`. Switch over in this order:
+
+1. Set `SD_CPP_REF` in `.env` to the value in `.env.example`, then rebuild:
+   `./bin/panther-minor cluster build stable-diffusion-cpp`.
+2. `./bin/panther-minor models t2i download Ideogram-4.6` — answer **no** when it offers to delete the `Ideogram-4`
+   files: `.env` still points at them, and they are your way back if the new build fails.
+3. `./bin/panther-minor models t2i load Ideogram-4.6` and generate one image.
+4. Only then reclaim the ~10.6 GB of `Ideogram-4` files: `./bin/panther-minor models prune`.
+
+Until step 4, going back is `update` to the previous release, the old `SD_CPP_REF`, `cluster build` and
+`models t2i load Ideogram-4`.
+
 ## 🖼️ Open WebUI integration
 
 Open WebUI talks to `sd-manager` (`IMAGES_OPENAI_API_BASE_URL`) at `IMAGE_SIZE=1024x1024`. Switching models is
@@ -134,10 +149,10 @@ Load an image model once (`./bin/panther-minor models t2i load <model>`) and lea
 reassignment, no restarts, no cleanup, and `stable-diffusion.cpp` holds VRAM only while producing an image. The chat
 model's only role is **authoring the prompt**, so match it to the loaded image model:
 
-| Loaded image model | Prompting                               | Recommended chat model        | Why                                                                                     |
-| ------------------ | --------------------------------------- | ----------------------------- | --------------------------------------------------------------------------------------- |
-| `Qwen-Image-2.1`   | Plain text                              | `Qwen3.5-2B` to `Qwen3.8-27B` | Any co-resident model can write a plain prompt; a larger one writes richer descriptions |
-| `Ideogram-4.6`     | JSON caption (`ideogram4-prompt` skill) | `Qwen3.8-27B`                 | Small models can't drive the JSON-prompt skill; larger ones leave the image GPU no room |
+| Loaded image model | Prompting                  | Recommended chat model        | Why                                                                                                                  |
+| ------------------ | -------------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `Qwen-Image-2.1`   | Plain text                 | `Qwen3.5-2B` to `Qwen3.8-27B` | Any co-resident model can write a plain prompt; a larger one writes richer descriptions                              |
+| `Ideogram-4.6`     | Plain text or JSON caption | `Qwen3.5-2B` to `Qwen3.8-27B` | Any co-resident model can write a plain prompt; only the JSON-caption skill (`ideogram4-prompt`) needs `Qwen3.8-27B` |
 
 ### Heavy image sessions: dedicate a GPU
 
@@ -168,10 +183,10 @@ No. `sd-server` ignores the requested model id; leave the image model field at `
 
 `sd-server` loads exactly one model per process. `load` swaps it by recreating the container.
 
-### Ideogram 4.6 ignores parts of my plain-text prompt. Why?
+### Does Ideogram 4.6 need JSON prompts?
 
-Plain text works, but the model gives its best results, with finer control over layout, text and style, with a
-structured JSON caption. Use the `ideogram4-prompt` skill with a capable chat model such as `Qwen3.8-27B`.
+No. It accepts plain text like `Qwen-Image-2.1`; per its prompting guide, a structured JSON caption gives finer control
+over layout, text and style. The `ideogram4-prompt` skill writes one, driven by `Qwen3.8-27B`.
 
 ### Does an idle image model hold VRAM?
 
