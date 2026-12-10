@@ -44,10 +44,10 @@ Serving, tuning and reasoning control: [LLM serving](llm.md).
 
 ## 🎨 Text-to-image models
 
-| Model            | Base                          | Notes                                                                                                             |
-| ---------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `Ideogram-4`     | `leejet/ideogram-4-GGUF`      | Default. Strong prompt adherence and text rendering; Qwen3-VL-8B encoder + Flux2 VAE; **requires JSON prompts**   |
-| `Qwen-Image-2.1` | `unsloth/Qwen-Image-2.1-GGUF` | 7B photorealistic generation, native transparency (RGBA) and text rendering (Q8_0); Qwen3-VL-8B encoder + own VAE |
+| Model            | Base                           | Notes                                                                                                             |
+| ---------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `Ideogram-4.6`   | `leejet/Ideogram-4.6-dev-GGUF` | 9B, strong prompt adherence and text rendering (Q8_0); Qwen3-VL-8B encoder + Flux2 VAE; best with JSON prompts    |
+| `Qwen-Image-2.1` | `unsloth/Qwen-Image-2.1-GGUF`  | 7B photorealistic generation, native transparency (RGBA) and text rendering (Q8_0); Qwen3-VL-8B encoder + own VAE |
 
 Switching, prompting and GPU sharing: [Image generation](image-generation.md).
 

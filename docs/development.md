@@ -95,7 +95,7 @@ is packaged by its own rules.
 | `.agents/skills/add-model/`         | Wizard to add an LLM across catalog, presets and harnesses |
 | `.agents/skills/cli-command/`       | Add or change Bashly CLI commands and flags                |
 | `.agents/skills/harness-config/`    | Install or update OMP / Pi / OpenCode presets locally      |
-| `.agents/skills/ideogram4-prompt/`  | Generate valid Ideogram 4 JSON prompts                     |
+| `.agents/skills/ideogram4-prompt/`  | Generate valid Ideogram 4.6 JSON prompts                   |
 | `.agents/skills/panther-minor-cli/` | Operate the workstation through `panther-minor` safely     |
 | `.agents/skills/release/`           | Version bump on a release branch and PR to `main`          |
 | `.agents/skills/rocm-upgrade/`      | Upgrade ROCm, `amdgpu`, base OS or kernel across the stack |

@@ -20,15 +20,16 @@ Models are defined in `models/t2i.config.json` (schema in `models/t2i.schema.jso
 | `components` | Weight files the model needs: diffusion, optional unconditional diffusion, LLM text encoder, VAE — each model lists only what it uses |
 | `args`       | _(optional)_ Extra `sd-server` flags for per-model sampling defaults (e.g. `--cfg-scale` and `--steps` for Qwen-Image)                |
 
-Ideogram 4 has a separate unconditional diffusion model; Qwen-Image doesn't. Both share the same Qwen3-VL-8B encoder
-file, so it is downloaded once and `remove` keeps it while the other model needs it. `load` writes `args` to
-`SD_CPP_MODEL_ARGS` in `.env`, so tuning switches with the model.
+Both models ship a single diffusion model (the `uncond` role remains for models with a separate unconditional one) and
+share the same Qwen3-VL-8B encoder file, so it is downloaded once and `remove` keeps it while the other model needs it.
+`load` writes `args` to `SD_CPP_MODEL_ARGS` in `.env`, so tuning switches with the model.
 
-> [!IMPORTANT]
-> Ideogram 4 requires **JSON prompts** and will most likely fail on a plain text prompt — see its
-> [prompting guide](https://github.com/ideogram-oss/ideogram4/blob/main/docs/prompting.md#prompting-guide). The
-> `ideogram4-prompt` agent skill (`.agents/skills/ideogram4-prompt/SKILL.md`) generates valid JSON prompts from
-> natural language, but needs a sufficiently capable chat model to drive it.
+> [!TIP]
+> Ideogram 4.6 accepts plain-text prompts, but gives its best results with **structured JSON captions** — see its
+> [prompting guide](https://github.com/ideogram-oss/ideogram4.6/blob/main/docs/prompting.md). The `ideogram4-prompt`
+> agent skill (`.agents/skills/ideogram4-prompt/SKILL.md`) generates valid JSON captions from natural language, but
+> needs a sufficiently capable chat model to drive it. Ideogram 4.6 samples 12 Euler steps at CFG 1 (the `args` in its
+> catalog entry), so it needs no unconditional model.
 
 ## 🎛️ Management
 
@@ -88,14 +89,20 @@ flowchart TD
 
 Measured on GPU 1 at 1024×1024, weights offloaded to RAM between generations:
 
-| Image model               | Weights (RAM) | Peak VRAM, GPU to itself | Generation |
-| ------------------------- | ------------: | -----------------------: | ---------: |
-| `Qwen-Image-2.1` (Q8_0)   |      12.1 GiB |                  8.6 GiB |       77 s |
-| `Ideogram-4` (Q4_0)       |      15.0 GiB |                 10.7 GiB |       88 s |
-| `Qwen-Image-2512` (Q8_0)¹ |      25.0 GiB |                 21.3 GiB |      196 s |
+| Image model               | Weights (RAM) | Peak VRAM, GPU to itself |   Generation |
+| ------------------------- | ------------: | -----------------------: | -----------: |
+| `Qwen-Image-2.1` (Q8_0)   |      12.1 GiB |                  8.6 GiB |         77 s |
+| `Ideogram-4.6` (Q8_0)²    |       ~14 GiB |             not measured | not measured |
+| `Ideogram-4` (Q4_0)¹      |      15.0 GiB |                 10.7 GiB |         88 s |
+| `Qwen-Image-2512` (Q8_0)¹ |      25.0 GiB |                 21.3 GiB |        196 s |
 
-¹ Replaced by `Qwen-Image-2.1`; kept for comparison (40 steps against 2.1's 20, weights summed from its files). The
-other weights are `sd-server`'s own totals.
+¹ Replaced (by `Ideogram-4.6` and `Qwen-Image-2.1`); kept for comparison. `Qwen-Image-2512` ran 40 steps against
+2.1's 20, weights summed from its files. The other measured weights are `sd-server`'s own totals.
+
+² Summed from the file sizes, not measured: one 9.4 GiB Q8_0 diffusion model replaces `Ideogram-4`'s two Q4_0 ones
+(2 × 5.3 GiB), and it samples 12 steps at CFG 1 (one prediction per step) instead of 20 with CFG. Expect a faster
+image (fewer steps, one prediction each) but a higher peak (9.4 GiB of diffusion weights on the GPU instead of 5.3);
+one generation on GPU 1 replaces this row.
 
 When the image GPU has less free VRAM than the peak, `sd-server` degrades instead of failing: it streams the diffusion
 weights in segments and tiles the VAE decode. At ~2 GiB free it cannot fit a segment and returns HTTP 500 at once; the
@@ -103,7 +110,7 @@ LLMs keep serving. Measured with the pinned small models resident, at the previo
 `UD-Q6_K_XL`, `Qwen3.8-Flash-Next` `UD-Q4_K_XL`); the current quants should leave GPU 1 3-4 GiB more free (computed
 from the GGUF headers, not measured):
 
-| Large chat model     | GPU 1 used before image | `Qwen-Image-2.1`           | `Ideogram-4`                      |
+| Large chat model     | GPU 1 used before image | `Qwen-Image-2.1`           | `Ideogram-4`²                     |
 | -------------------- | ----------------------: | -------------------------- | --------------------------------- |
 | `Qwen3.8-27B`        |                25.3 GiB | ✅ 85 s (segmented, tiled) | ✅ 111 s (segmented, tiled)       |
 | `Qwen4-35B-A3B`¹     |      ~21 GiB (computed) | ✅ (computed)              | ✅ (computed)                     |
@@ -115,6 +122,9 @@ included). Scaled to the 23.0 GiB `UD-Q4_K_XL` main file that is ~21 GiB used, ~
 segmented/tiled regime like the 27B row, until measured. The 10.7 GiB IQ4_NL engram stays on host/SSD and never
 enters VRAM. One `rocm-smi` reading after the first Q4 load replaces this estimate.
 
+² Measured with the replaced `Ideogram-4`; `Ideogram-4.6` is not measured yet. Its larger Q8_0 diffusion model
+leaves less headroom, so expect more segmenting next to the large chat models until it is.
+
 Load the chat model **before** generating, as the everyday flow does anyway: a large LLM loaded while `sd-server`
 holds its peak finds that VRAM taken.
 
@@ -124,17 +134,17 @@ Load an image model once (`./bin/panther-minor models t2i load <model>`) and lea
 reassignment, no restarts, no cleanup, and `stable-diffusion.cpp` holds VRAM only while producing an image. The chat
 model's only role is **authoring the prompt**, so match it to the loaded image model:
 
-| Loaded image model | Prompting                                  | Recommended chat model        | Why                                                                                     |
-| ------------------ | ------------------------------------------ | ----------------------------- | --------------------------------------------------------------------------------------- |
-| `Qwen-Image-2.1`   | Plain text                                 | `Qwen3.5-2B` to `Qwen3.8-27B` | Any co-resident model can write a plain prompt; a larger one writes richer descriptions |
-| `Ideogram-4`       | Structured JSON (`ideogram4-prompt` skill) | `Qwen3.8-27B`                 | Small models can't drive the JSON-prompt skill; larger ones leave the image GPU no room |
+| Loaded image model | Prompting                               | Recommended chat model        | Why                                                                                     |
+| ------------------ | --------------------------------------- | ----------------------------- | --------------------------------------------------------------------------------------- |
+| `Qwen-Image-2.1`   | Plain text                              | `Qwen3.5-2B` to `Qwen3.8-27B` | Any co-resident model can write a plain prompt; a larger one writes richer descriptions |
+| `Ideogram-4.6`     | JSON caption (`ideogram4-prompt` skill) | `Qwen3.8-27B`                 | Small models can't drive the JSON-prompt skill; larger ones leave the image GPU no room |
 
 ### Heavy image sessions: dedicate a GPU
 
 For many images, or a pairing the shared GPUs cannot fit — **`Qwen3.8-Flash-Next` next to any
 image model** — give image generation a GPU of its own. Next to `Qwen3.8-27B` it also avoids segmented streaming and
-tiling, which cost +10% (`Qwen-Image-2.1`) to +26% (`Ideogram-4`) per image. See [GPU assignment](#gpu-assignment) for
-the mechanics.
+tiling, which cost +10% (`Qwen-Image-2.1`) to +26% (`Ideogram-4`, before 4.6) per image. See
+[GPU assignment](#gpu-assignment) for the mechanics.
 
 ```bash
 ./bin/panther-minor models t2i load --exclusive <model>   # LLMs shrink onto their own GPU(s), sd-server gets a dedicated one
@@ -158,10 +168,10 @@ No. `sd-server` ignores the requested model id; leave the image model field at `
 
 `sd-server` loads exactly one model per process. `load` swaps it by recreating the container.
 
-### Ideogram 4 produces garbage or errors on my prompt. Why?
+### Ideogram 4.6 ignores parts of my plain-text prompt. Why?
 
-It requires structured JSON prompts. Use the `ideogram4-prompt` skill with a capable chat model such as
-`Qwen3.8-27B`, or switch to `Qwen-Image-2.1`, which accepts plain text.
+Plain text works, but the model gives its best results, with finer control over layout, text and style, with a
+structured JSON caption. Use the `ideogram4-prompt` skill with a capable chat model such as `Qwen3.8-27B`.
 
 ### Does an idle image model hold VRAM?
 

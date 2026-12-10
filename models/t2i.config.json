@@ -2,17 +2,12 @@
   "$schema": "./t2i.schema.json",
   "models": [
     {
-      "name": "Ideogram-4",
+      "name": "Ideogram-4.6",
       "components": [
         {
           "role": "diffusion",
-          "repository": "leejet/ideogram-4-GGUF",
-          "file": "ideogram4-Q4_0.gguf"
-        },
-        {
-          "role": "uncond",
-          "repository": "leejet/ideogram-4-GGUF",
-          "file": "ideogram4_uncond-Q4_0.gguf"
+          "repository": "leejet/Ideogram-4.6-dev-GGUF",
+          "file": "ideogram_4.6-Q8_0.gguf"
         },
         {
           "role": "llm",
@@ -24,6 +19,16 @@
           "repository": "Comfy-Org/flux2-dev",
           "file": "split_files/vae/flux2-vae.safetensors"
         }
+      ],
+      "args": [
+        "--cfg-scale",
+        "1.0",
+        "--sampling-method",
+        "euler",
+        "--scheduler",
+        "logit_normal",
+        "--steps",
+        "12"
       ]
     },
     {

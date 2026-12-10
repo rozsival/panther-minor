@@ -561,8 +561,8 @@ panther_minor_models_t2i_download_usage() {
     echo
 
     printf "%s\n" "Examples:"
-    printf "  panther-minor models t2i download Ideogram-4\n"
-    printf "  HF_TOKEN=token panther-minor models t2i download Ideogram-4\n"
+    printf "  panther-minor models t2i download Ideogram-4.6\n"
+    printf "  HF_TOKEN=token panther-minor models t2i download Ideogram-4.6\n"
     echo
 
   fi
