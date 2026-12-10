@@ -221,8 +221,11 @@ services:
       - 8000
     networks:
       - ai
+    # Probe by the service name, not localhost: sd-server lets localhost through
+    # its Host check, so only the host sd-manager and the exporter use shows a
+    # missing --cors-origins allowlist (entrypoint.sh) as unhealthy.
     healthcheck:
-      test: ['CMD', 'curl', '-f', 'http://localhost:8000/v1/models']
+      test: ['CMD', 'curl', '-f', 'http://stable-diffusion-cpp:8000/v1/models']
       interval: 30s
       timeout: 10s
       retries: 5
