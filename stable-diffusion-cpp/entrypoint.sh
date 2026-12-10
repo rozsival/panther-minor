@@ -9,10 +9,11 @@
 # switch models on the host with `./bin/panther-minor models t2i load <model>`, which
 # rewrites these variables and recreates this single container.
 #
-# Models differ in which components they need: Ideogram 4 ships a conditional
-# and an unconditional diffusion GGUF, whereas Qwen-Image ships a single
-# diffusion GGUF. Each flag below is only added when its file variable is set,
-# so a component that a model does not use is simply omitted.
+# Models differ in which components they need: some (such as the original
+# Ideogram 4) ship a separate unconditional diffusion model, whereas
+# Ideogram 4.6 and Qwen-Image ship a single diffusion GGUF. Each flag below is
+# only added when its file variable is set, so a component that a model does not
+# use is simply omitted.
 
 set -euo pipefail
 

@@ -195,8 +195,8 @@ commands:
               - name: hf_token
                 help: Hugging Face token used by hf download
             examples:
-              - panther-minor models t2i download Ideogram-4
-              - HF_TOKEN=token panther-minor models t2i download Ideogram-4
+              - panther-minor models t2i download Ideogram-4.6
+              - HF_TOKEN=token panther-minor models t2i download Ideogram-4.6
 
           - name: list
             help: List supported text-to-image models

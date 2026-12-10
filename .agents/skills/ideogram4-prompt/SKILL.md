@@ -1,8 +1,8 @@
 ---
 name: ideogram4-prompt
 description: >
-  Generate valid Ideogram 4 JSON prompts from natural language descriptions.
-  Use when the user asks to create an image prompt for Ideogram 4, generate a
+  Generate valid Ideogram 4 / 4.6 JSON prompts from natural language descriptions.
+  Use when the user asks to create an image prompt for Ideogram 4 or 4.6, generate a
   JSON caption for text-to-image, convert a plain-text idea into an Ideogram 4
   structured prompt, or says anything about making/generating/creating an image,
   picture, illustration, poster, logo, artwork, or visual design for Ideogram 4.
@@ -11,9 +11,10 @@ description: >
   when the output needs to be a valid Ideogram 4 JSON caption.
 ---
 
-Convert natural language image descriptions into valid Ideogram 4 JSON captions.
-The model was trained exclusively on structured JSON — plain text prompts fail or
-trigger safety filters.
+Convert natural language image descriptions into valid Ideogram 4 JSON captions
+(Ideogram 4.6 uses the same schema). Ideogram 4.6 accepts plain text, but gives
+its best results, with finer control over layout, text and style, with a
+structured JSON caption.
 
 ## Schema
 
