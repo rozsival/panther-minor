@@ -180,7 +180,8 @@ fills it. Use `models t2i load --exclusive <model>`, or switch to `Qwen3.8-27B` 
 
 `sd-server` rejects a `Host` it does not recognize, and `sd-manager` reaches it as `stable-diffusion-cpp:8000`.
 `entrypoint.sh` allowlists that host with `--cors-origins`; keep it in step with `SD_SERVER_URL` in
-`docker-compose.yml`. Browser requests that send an `Origin` header are still refused: the API is meant for
+`docker-compose.yml`. The container healthcheck probes the same host, so a missing allowlist shows as `unhealthy` in
+`cluster status`. Browser requests that send an `Origin` header are still refused: the API is meant for
 server-side clients such as Open WebUI.
 
 ### Do I need to change Open WebUI after switching image models?
