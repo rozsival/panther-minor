@@ -46,6 +46,8 @@ RUN HIPCXX="$(hipconfig -l)/clang" HIP_PATH="$(hipconfig -R)" \
     -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_C_COMPILER=/opt/rocm/llvm/bin/clang \
     -DCMAKE_CXX_COMPILER=/opt/rocm/llvm/bin/clang++ \
+    # sd-server's constexpr DGL template table (~1.1M steps) exceeds clang's 1M default; 16M leaves headroom
+    -DCMAKE_CXX_FLAGS="-fconstexpr-steps=16777216" \
     -DSD_HIPBLAS=ON \
     && cmake --build build --config Release -j$(nproc)
 
