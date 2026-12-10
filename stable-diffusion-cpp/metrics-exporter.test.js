@@ -29,12 +29,12 @@ test('queryManagerStatus falls back to active/unreachable when the manager error
 test('fetchModelsList normalizes the /v1/models payload', async () => {
   const result = await fetchModelsList((url) => {
     assert.equal(url, 'http://stable-diffusion-cpp:8000/v1/models');
-    return new Response(JSON.stringify({ data: [{ id: 'ideogram-4' }, { id: 'ideogram-4' }, { id: '' }] }), {
+    return new Response(JSON.stringify({ data: [{ id: 'ideogram-4.6' }, { id: 'ideogram-4.6' }, { id: '' }] }), {
       status: 200,
     });
   });
 
-  assert.deepEqual(result, { models: [{ id: 'ideogram-4' }], reachable: true });
+  assert.deepEqual(result, { models: [{ id: 'ideogram-4.6' }], reachable: true });
 });
 
 test('fetchModelsList reports unreachable when sd-server errors', async () => {
@@ -48,7 +48,7 @@ test('fetchModelsList reports unreachable when sd-server errors', async () => {
 test('buildMetricsLines reports idle only when the manager is reachable and inactive', () => {
   const lines = buildMetricsLines(
     { active: false, activeProxyRequests: 0, lastActivityAt: 2000, reachable: true },
-    { models: [{ id: 'ideogram-4' }], reachable: true }
+    { models: [{ id: 'ideogram-4.6' }], reachable: true }
   );
 
   assert.ok(lines.includes('sd_metrics_exporter_idle 1'));
@@ -57,7 +57,7 @@ test('buildMetricsLines reports idle only when the manager is reachable and inac
   assert.ok(lines.includes('sd_metrics_exporter_active_requests 0'));
   assert.ok(lines.includes('sd_metrics_exporter_last_activity_timestamp_seconds 2'));
   assert.ok(lines.includes('sd_metrics_exporter_discovered_models 1'));
-  assert.ok(lines.includes('sd_metrics_exporter_model_available{model="ideogram-4"} 1'));
+  assert.ok(lines.includes('sd_metrics_exporter_model_available{model="ideogram-4.6"} 1'));
 });
 
 test('buildMetricsLines never reports idle while requests are in flight', () => {
