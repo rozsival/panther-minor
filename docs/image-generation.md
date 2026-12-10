@@ -176,6 +176,13 @@ tiling, which cost +10% (`Qwen-Image-2.1`) to +26% (`Ideogram-4`, before 4.6) pe
 The image GPU has under ~2 GiB free, usually because `Qwen3.8-Flash-Next`
 fills it. Use `models t2i load --exclusive <model>`, or switch to `Qwen3.8-27B` or smaller.
 
+### Every request returns HTTP 403 "Request origin is not allowed". Why?
+
+`sd-server` rejects a `Host` it does not recognize, and `sd-manager` reaches it as `stable-diffusion-cpp:8000`.
+`entrypoint.sh` allowlists that host with `--cors-origins`; keep it in step with `SD_SERVER_URL` in
+`docker-compose.yml`. Browser requests that send an `Origin` header are still refused: the API is meant for
+server-side clients such as Open WebUI.
+
 ### Do I need to change Open WebUI after switching image models?
 
 No. `sd-server` ignores the requested model id; leave the image model field at `default`.

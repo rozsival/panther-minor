@@ -23,9 +23,15 @@ model="${SD_CPP_MODEL}"
 # need the hub root prefixed.
 hub_dir="$HOME/.cache/huggingface/hub"
 
+# sd-server answers 403 "Request origin is not allowed" to any request whose
+# Host is not localhost, the listen IP or an IP literal (DNS-rebinding guard,
+# present since at least master-1218). sd-manager and sd-metrics-exporter reach it by
+# its compose service name, so that host is allowlisted here. It must match
+# SD_SERVER_URL in docker-compose.yml exactly, port included.
 args=(
   --listen-ip 0.0.0.0
   --listen-port 8000
+  --cors-origins http://stable-diffusion-cpp:8000
 )
 
 # add_component <sd-server-flag> <filename>
