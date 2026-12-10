@@ -63,10 +63,12 @@ add_component --llm "${SD_CPP_LLM}"
 add_component --vae "${SD_CPP_VAE}"
 
 # SD_CPP_MODEL_ARGS holds this model's extra sd-server flags (sampling tuning
-# such as --flow-shift) and is intentionally word-split into separate arguments.
+# such as --steps or --cfg-scale) and is intentionally word-split into separate
+# arguments. --diffusion-fa is per model too: it saves VRAM, but Qwen-Image-2.1
+# came out distorted with it (fixed together with CFG and steps changes), so
+# only the models that list it in their catalog args get it.
 # shellcheck disable=SC2086
 exec /opt/stable-diffusion-cpp/build/bin/sd-server \
   "${args[@]}" \
-  --diffusion-fa \
   --offload-to-cpu \
   ${SD_CPP_MODEL_ARGS:-}
