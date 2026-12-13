@@ -487,7 +487,7 @@ services:
   # keep the volume to keep the node.
   ts-proxy:
     container_name: ts-proxy
-    image: tailscale/tailscale:v1.106.4
+    image: tailscale/tailscale:v1.106.5
     restart: unless-stopped
     # Node name in the tailnet; must differ from the host's own node.
     hostname: panther-minor
