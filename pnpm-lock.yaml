@@ -207,23 +207,23 @@ importers:
         specifier: 2.3.2
         version: 2.3.2
       prettier:
-        specifier: 3.10.2
-        version: 3.10.2
+        specifier: 3.10.3
+        version: 3.10.3
       prettier-plugin-packagejson:
         specifier: 3.1.0
-        version: 3.1.0(prettier@3.10.2)
+        version: 3.1.0(prettier@3.10.3)
       prettier-plugin-sh:
         specifier: 0.20.2
-        version: 0.20.2(prettier@3.10.2)
+        version: 0.20.2(prettier@3.10.3)
       prettier-plugin-toml:
         specifier: 4.1.0
-        version: 4.1.0(prettier@3.10.2)
+        version: 4.1.0(prettier@3.10.3)
       typescript:
         specifier: 7.0.2
         version: 7.0.2
       ultracite:
         specifier: 8.3.2
-        version: 8.3.2(@biomejs/biome@2.6.11)(eslint@10.17.0(jiti@2.6.1))(prettier@3.10.2)
+        version: 8.3.2(@biomejs/biome@2.6.11)(eslint@10.17.0(jiti@2.6.1))(prettier@3.10.3)
 
 packages:
 
@@ -1392,8 +1392,8 @@ packages:
     peerDependencies:
       prettier: ^3.0.3
 
-  prettier@3.10.2:
-    resolution: {integrity: sha512-VQGIFOC0JNYLvfT57+Tre9wvgpc1Njx0JcnTDwRD6IFQGPTfPMghvi2A7gSwa/I0emKTK4KpBIN4mWYHyCDNDQ==}
+  prettier@3.10.3:
+    resolution: {integrity: sha512-BTnIlluKDaNehpeqxmLdnGWzqQymkp9A7bk0oPcKBeXaTGreVa0Kc/Wmu/T1baKNCbxvDPBVCaRP4ZGCfL16QA==}
     engines: {node: '>=14'}
     hasBin: true
 
@@ -2579,24 +2579,24 @@ snapshots:
 
   prelude-ls@1.2.1: {}
 
-  prettier-plugin-packagejson@3.1.0(prettier@3.10.2):
+  prettier-plugin-packagejson@3.1.0(prettier@3.10.3):
     dependencies:
       sort-package-json: 4.1.0
     optionalDependencies:
-      prettier: 3.10.2
+      prettier: 3.10.3
 
-  prettier-plugin-sh@0.20.2(prettier@3.10.2):
+  prettier-plugin-sh@0.20.2(prettier@3.10.3):
     dependencies:
       '@reteps/dockerfmt': 0.5.4
-      prettier: 3.10.2
+      prettier: 3.10.3
       sh-syntax: 0.7.0
 
-  prettier-plugin-toml@4.1.0(prettier@3.10.2):
+  prettier-plugin-toml@4.1.0(prettier@3.10.3):
     dependencies:
-      prettier: 3.10.2
+      prettier: 3.10.3
       tombit: 0.1.5
 
-  prettier@3.10.2: {}
+  prettier@3.10.3: {}
 
   pretty-ms@9.3.0:
     dependencies:
@@ -2747,7 +2747,7 @@ snapshots:
 
   ufo@1.6.4: {}
 
-  ultracite@8.3.2(@biomejs/biome@2.6.11)(eslint@10.17.0(jiti@2.6.1))(prettier@3.10.2):
+  ultracite@8.3.2(@biomejs/biome@2.6.11)(eslint@10.17.0(jiti@2.6.1))(prettier@3.10.3):
     dependencies:
       '@clack/prompts': 1.8.1
       cli-truncate: 6.1.1
@@ -2771,7 +2771,7 @@ snapshots:
     optionalDependencies:
       '@biomejs/biome': 2.6.11
       eslint: 10.17.0(jiti@2.6.1)
-      prettier: 3.10.2
+      prettier: 3.10.3
 
   undici-types@8.9.0: {}
 
