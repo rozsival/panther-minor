@@ -142,6 +142,7 @@ panther_prepare_root_step() {
   panther_require_root
   panther_confirm "$message"
   panther_ensure_actions_file
+  panther_install_sudo_link
 
   # Every setup step runs apt-get unattended. Without this, dpkg conffile
   # prompts and needrestart's DPkg::Post-Invoke hook (a ubuntu-server
