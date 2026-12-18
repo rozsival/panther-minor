@@ -63,6 +63,11 @@ It finishes with checks and exits non-zero if one fails:
 The probe uses a fresh login shell because the calling one proves nothing: `setup all` runs `install` through
 `sudo -u`, whose `PATH` has no `~/.local/bin`. On Ubuntu, the default `~/.profile` adds `~/.local/bin` once it exists.
 
+`sudo` looks commands up on its own `secure_path`, which has no `~/.local/bin`. So every `setup` step also links
+`/usr/local/sbin/panther-minor` onto the install that runs it, and from then on `sudo panther-minor setup <step>` works.
+It only ever replaces a symlink there. Before the first setup, run `sudo ./bin/panther-minor setup <step>` from the
+install.
+
 `bin/panther-minor` finds its install through the symlink (`readlink -f`), so every command behaves the same whether
 you type `panther-minor` or `./bin/panther-minor`, from any directory.
 
