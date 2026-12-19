@@ -37,7 +37,7 @@
     "prettier-plugin-packagejson": "3.1.0",
     "prettier-plugin-sh": "0.20.2",
     "prettier-plugin-toml": "4.1.0",
-    "typescript": "7.0.2",
+    "typescript": "7.1.2",
     "ultracite": "8.3.2"
   },
   "packageManager": "pnpm@12.30.1",
