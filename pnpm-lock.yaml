@@ -222,8 +222,8 @@ importers:
         specifier: 7.1.2
         version: 7.1.2
       ultracite:
-        specifier: 8.3.2
-        version: 8.3.2(@biomejs/biome@2.6.11)(eslint@10.17.0(jiti@2.6.1))(prettier@3.10.3)
+        specifier: 8.4.0
+        version: 8.4.0(@biomejs/biome@2.6.11)(eslint@10.17.0(jiti@2.6.1))(prettier@3.10.3)
 
 packages:
 
@@ -1529,15 +1529,15 @@ packages:
   ufo@1.6.4:
     resolution: {integrity: sha512-JFNbkD1Svwe0KvGi8GOeLcP4kAWQ609twvCdcHxq1oSL8svv39ZuSvajcD8B+5D0eL4+s1Is2D/O6KN3qcTeRA==}
 
-  ultracite@8.3.2:
-    resolution: {integrity: sha512-EoCFjhVhsL+ZvfolH+4WaANWv3FKBdcCRsIBhQXdFYJgPXK5/VHrdon1ai0kFO9kqtbB0QB6SpqQUJo59xeZiw==}
+  ultracite@8.4.0:
+    resolution: {integrity: sha512-9fnQPde0UUSH4Q/iwXxpYcQOzG7nfiZMky0DY55WsxqiYO7SdKa/i3k81T1xhQ/zkPUrHEZM1MFaFK2J9cXg1g==}
     engines: {node: ^22.22.2 || >=24.15.0}
     hasBin: true
     peerDependencies:
-      '@biomejs/biome': ^2.6.7
+      '@biomejs/biome': ^2.6.11
       eslint: ^10.9.0
       oxfmt: '>=0.71.0 <1'
-      oxlint: ^1.95.0
+      oxlint: ^1.97.0
       prettier: ^3.5.3
       stylelint: ^18.0.0
     peerDependenciesMeta:
@@ -2757,7 +2757,7 @@ snapshots:
 
   ufo@1.6.4: {}
 
-  ultracite@8.3.2(@biomejs/biome@2.6.11)(eslint@10.17.0(jiti@2.6.1))(prettier@3.10.3):
+  ultracite@8.4.0(@biomejs/biome@2.6.11)(eslint@10.17.0(jiti@2.6.1))(prettier@3.10.3):
     dependencies:
       '@clack/prompts': 1.8.1
       cli-truncate: 6.1.1
