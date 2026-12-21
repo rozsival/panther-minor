@@ -38,7 +38,7 @@
     "prettier-plugin-sh": "0.20.2",
     "prettier-plugin-toml": "4.1.0",
     "typescript": "7.1.2",
-    "ultracite": "8.3.2"
+    "ultracite": "8.4.0"
   },
   "packageManager": "pnpm@12.30.1",
   "engines": {
