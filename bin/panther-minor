@@ -1367,7 +1367,7 @@ panther_llm_request_load() {
       printf '%s (kept failing for %ss)\n' "$reason" "$timeout"
       return 1
     fi
-    if ((!waiting)); then
+    if ((! waiting)); then
       panther_log_info "llama-cpp is not accepting loads yet (${reason}); retrying for up to ${timeout}s..." >&2
       waiting=1
     fi
